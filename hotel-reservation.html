@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Harbour Lane Hotel – Reserve a room</title>
+<meta name="claude:search" content="A simple hotel reservation page for a small coastal hotel. Visitors pick dates, guests and a room type, enter contact details and get an instant booking summary with total price. Styled in deep sea-blue and sand tones. Similar to a booking widget.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@700&display=swap">
+<style>
+:root{
+  --bg:#f3efe6; --surface:#fffdf8; --ink:#3a2a14; --muted:#6f5f48; --line:#d9d2c2;
+  --accent:#0f5c73; --accent-ink:#ffffff; --ok:#1d6b45; --err:#a3342b;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1b26; --surface:#14283a; --ink:#f5ecd6; --muted:#c2b496; --line:#2b4256;
+    --accent:#6cc3d9; --accent-ink:#0e1b26; --ok:#6fd0a0; --err:#ff9a90;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1b26; --surface:#14283a; --ink:#f5ecd6; --muted:#c2b496; --line:#2b4256;
+  --accent:#6cc3d9; --accent-ink:#0e1b26; --ok:#6fd0a0; --err:#ff9a90;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--heading:#8a6414}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--heading:#e3b958}}
+:root[data-theme="dark"]{--heading:#e3b958}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-weight:700;font-family:Lato,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+h1,h2,h3{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:700;margin:0;color:var(--heading)}
+.wrap{max-width:960px;margin:0 auto;padding:32px 20px 56px}
+header{margin-bottom:28px;padding-bottom:20px;border-bottom:3px solid var(--heading)}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;letter-spacing:-.01em}
+header p{color:var(--muted);max-width:52ch;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{font-family:"Playfair Display",Georgia,serif;font-size:1.2rem;margin-bottom:10px;padding:0;color:var(--heading)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+input:focus-visible,select:focus-visible,button:focus-visible,.room:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.rooms{display:grid;gap:10px}
+.room{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:14px;cursor:pointer}
+.room input{width:auto;margin-top:5px;accent-color:var(--accent)}
+.room:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.room strong{font-family:"Playfair Display",Georgia,serif;font-size:1.05rem;color:var(--heading)}
+.room small{display:block;color:var(--muted)}
+.room .price{margin-left:auto;white-space:nowrap;font-weight:700}
+.summary{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px}
+@media(max-width:760px){.summary{position:static}}
+.summary h2{font-size:1.4rem;margin-bottom:12px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+dt{color:var(--muted)} dd{margin:0;text-align:right}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:14px;padding-top:14px;font-family:"Playfair Display",Georgia,serif;font-size:1.5rem}
+button{font:inherit;font-weight:700;width:100%;margin-top:16px;padding:13px;border:0;border-radius:6px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button:hover{filter:brightness(1.08)}
+.msg{margin-top:12px;font-size:.92rem;color:var(--err);min-height:1.2em}
+.done{display:none;text-align:left}
+.done.show{display:block}
+.done .ref{font-family:"Playfair Display",Georgia,serif;font-size:1.8rem;color:var(--ok)}
+:root{--teal:#0f5c73;--coral:#b4532a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--teal:#6cc3d9;--coral:#ff9f7a}}
+:root[data-theme="dark"]{--teal:#6cc3d9;--coral:#ff9f7a}
+.confirm{max-width:560px;margin:8px auto 0;text-align:center;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--heading);border-radius:8px;padding:32px 24px}
+.confirm h2{font-size:clamp(1.7rem,5vw,2.3rem);margin:10px 0 8px}
+.tick{color:var(--ok)}
+.lead{margin:0 0 20px;overflow-wrap:anywhere}
+.c-teal{color:var(--teal)}
+.idbox{display:inline-block;border:2px dashed var(--heading);border-radius:8px;padding:12px 28px;margin-bottom:22px}
+.idlabel{display:block;color:var(--coral);font-size:.9rem}
+.idnum{font-family:"Playfair Display",Georgia,serif;font-size:2.2rem;letter-spacing:.08em;color:var(--heading)}
+.cdl{max-width:360px;margin:0 auto}
+.cdl dt{text-align:left}
+#c-room{color:var(--heading)}
+#c-dates,#c-guests{color:var(--teal)}
+#c-nights{color:var(--coral)}
+#c-status,#c-total{color:var(--ok)}
+.confirm button{width:auto;min-width:240px;padding:13px 24px}
+:root{--plum:#7a3b69}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--plum:#e0a3d0}}
+:root[data-theme="dark"]{--plum:#e0a3d0}
+header p{color:var(--teal)}
+fieldset:nth-of-type(1) legend{color:var(--teal)}
+fieldset:nth-of-type(2) legend{color:var(--coral)}
+fieldset:nth-of-type(3) legend{color:var(--plum)}
+.rooms .room{border-left-width:6px}
+.rooms .room:nth-child(1){border-left-color:var(--teal)}
+.rooms .room:nth-child(2){border-left-color:var(--coral)}
+.rooms .room:nth-child(3){border-left-color:var(--plum)}
+.room:nth-child(1) strong{color:var(--teal)}
+.room:nth-child(2) strong{color:var(--coral)}
+.room:nth-child(3) strong{color:var(--plum)}
+.room .price{color:var(--ok)}
+.summary{border-top:4px solid var(--heading)}
+#s-room{color:var(--heading)}
+#s-dates{color:var(--teal)}
+#s-nights{color:var(--coral)}
+#s-guests{color:var(--plum)}
+.total span:last-child{color:var(--ok)}
+button{background:var(--heading);color:var(--accent-ink)}
+.hide{display:none}
+@media(prefers-reduced-motion:no-preference){.done.show{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header id="top">
+    <h1>Harbour Lane Hotel</h1>
+    <p>Twenty-four rooms above the fishing harbour. Choose your dates and room, and we’ll confirm your stay straight away.</p>
+  </header>
+
+  <div class="grid">
+    <form id="f" novalidate>
+      <fieldset>
+        <legend>Your stay</legend>
+        <div class="row">
+          <div><label for="in">Check-in</label><input type="date" id="in" required></div>
+          <div><label for="out">Check-out</label><input type="date" id="out" required></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <div><label for="adults">Adults</label>
+            <select id="adults"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+          <div><label for="kids">Children</label>
+            <select id="kids"><option>0</option><option>1</option><option>2</option></select></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Choose a room</legend>
+        <div class="rooms">
+          <label class="room"><input type="radio" name="room" value="Standard Room|120" checked>
+            <span><strong>Standard Room</strong><small>Queen bed, courtyard view, 22 m²</small></span><span class="price">$120 / night</span></label>
+          <label class="room"><input type="radio" name="room" value="Harbour View|165">
+            <span><strong>Harbour View</strong><small>King bed, balcony over the water, 28 m²</small></span><span class="price">$165 / night</span></label>
+          <label class="room"><input type="radio" name="room" value="Family Suite|240">
+            <span><strong>Family Suite</strong><small>Two bedrooms, sitting area, 45 m²</small></span><span class="price">$240 / night</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your details</legend>
+        <div class="row">
+          <div><label for="name">Full name</label><input id="name" autocomplete="name" required></div>
+          <div><label for="email">Email</label><input type="email" id="email" autocomplete="email" required></div>
+        </div>
+        <div style="margin-top:12px"><label for="phone">Phone (optional)</label><input type="tel" id="phone" autocomplete="tel"></div>
+      </fieldset>
+    </form>
+
+    <aside class="summary" aria-live="polite">
+      <div id="sum">
+        <h2>Reservation summary</h2>
+        <dl>
+          <dt>Room</dt><dd id="s-room">–</dd>
+          <dt>Dates</dt><dd id="s-dates">Pick your dates</dd>
+          <dt>Nights</dt><dd id="s-nights">–</dd>
+          <dt>Guests</dt><dd id="s-guests">–</dd>
+          <dt>Taxes (10%)</dt><dd id="s-tax">–</dd>
+        </dl>
+        <div class="total"><span>Total</span><span id="s-total">$0</span></div>
+        <button type="button" id="go">Confirm reservation</button>
+        <div class="msg" id="msg" role="alert"></div>
+      </div>
+      <div class="done" id="done">
+        <h2>Reservation confirmed</h2>
+        <p class="ref" id="ref"></p>
+        <p id="done-text"></p>
+        <button type="button" id="again">Make another reservation</button>
+      </div>
+    </aside>
+  </div>
+
+  <section class="confirm hide" id="confirm" aria-live="polite">
+    <svg class="tick" viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="4"/><path d="M19 33l9 9 17-19" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>Your booking is confirmed</h2>
+    <p class="lead">Thank you, <span id="c-name" class="c-teal"></span>. We’ve sent the details to <span id="c-email" class="c-teal"></span>.</p>
+    <div class="idbox"><span class="idlabel">Your booking number</span><span class="idnum" id="c-id"></span></div>
+    <dl class="cdl">
+      <dt>Status</dt><dd id="c-status">Confirmed</dd>
+      <dt>Room</dt><dd id="c-room"></dd>
+      <dt>Dates</dt><dd id="c-dates"></dd>
+      <dt>Nights</dt><dd id="c-nights"></dd>
+      <dt>Guests</dt><dd id="c-guests"></dd>
+      <dt>Total paid at hotel</dt><dd id="c-total"></dd>
+    </dl>
+    <button type="button" id="new-booking">Make another reservation</button>
+  </section>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var inEl=$('in'), outEl=$('out');
+  function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  var today=new Date(); today.setHours(0,0,0,0);
+  var tmr=new Date(today); tmr.setDate(tmr.getDate()+1);
+  inEl.min=iso(today); outEl.min=iso(tmr);
+  function money(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2})}
+  function fmt(s){return new Date(s+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+  function state(){
+    var r=document.querySelector('input[name=room]:checked').value.split('|');
+    var nights=0;
+    if(inEl.value&&outEl.value){nights=Math.round((new Date(outEl.value)-new Date(inEl.value))/864e5)}
+    var sub=nights>0?nights*Number(r[1]):0, tax=sub*0.1;
+    return {room:r[0],rate:Number(r[1]),nights:nights,sub:sub,tax:tax,total:sub+tax};
+  }
+  function render(){
+    var s=state(), a=$('adults').value, k=$('kids').value;
+    if(inEl.value){
+      var m=new Date(inEl.value+'T00:00:00'); m.setDate(m.getDate()+1); outEl.min=iso(m);
+      if(outEl.value&&outEl.value<=inEl.value) outEl.value='';
+    }
+    $('s-room').textContent=s.room;
+    $('s-dates').textContent=(inEl.value&&outEl.value&&s.nights>0)?fmt(inEl.value)+' – '+fmt(outEl.value):'Pick your dates';
+    $('s-nights').textContent=s.nights>0?s.nights+' × '+money(s.rate):'–';
+    $('s-guests').textContent=a+(a==1?' adult':' adults')+(k>0?', '+k+(k==1?' child':' children'):'');
+    $('s-tax').textContent=s.nights>0?money(s.tax):'–';
+    $('s-total').textContent=money(s.total);
+  }
+  document.getElementById('f').addEventListener('input',render);
+  document.getElementById('f').addEventListener('change',render);
+  $('go').addEventListener('click',function(){
+    var s=state(), msg=$('msg'), name=$('name').value.trim(), email=$('email').value.trim();
+    if(!inEl.value||!outEl.value||s.nights<1){msg.textContent='Choose a check-in date and a later check-out date.';return}
+    if(!name){msg.textContent='Enter your full name.';$('name').focus();return}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent='Enter a valid email address so we can send your confirmation.';$('email').focus();return}
+    msg.textContent='';
+    var ref='HL-'+String(Math.floor(10000+Math.random()*90000));
+    $('ref').textContent=ref;
+    $('done-text').textContent=name+', your '+s.room+' is booked for '+s.nights+(s.nights===1?' night':' nights')+', '+fmt(inEl.value)+' to '+fmt(outEl.value)+'. Total '+money(s.total)+'. A confirmation will be sent to '+email+'.';
+    $('c-id').textContent=ref; $('c-name').textContent=name; $('c-email').textContent=email; $('c-room').textContent=s.room; $('c-dates').textContent=fmt(inEl.value)+' – '+fmt(outEl.value); $('c-nights').textContent=s.nights+(s.nights===1?' night':' nights'); $('c-guests').textContent=$('s-guests').textContent; $('c-total').textContent=money(s.total);
+    $('top').classList.add('hide'); document.querySelector('.grid').classList.add('hide'); $('confirm').classList.remove('hide'); window.scrollTo(0,0);
+  });
+  $('new-booking').addEventListener('click',function(){
+    document.getElementById('f').reset(); render();
+    $('confirm').classList.add('hide'); $('top').classList.remove('hide'); document.querySelector('.grid').classList.remove('hide'); window.scrollTo(0,0);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
